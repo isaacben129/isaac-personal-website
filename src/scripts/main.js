@@ -280,7 +280,7 @@ function updateBookViews() {
   // Draw the last separated pose until the solver restores clearance.
   const volumes = bodies.filter((body) => body.plugin.element.dataset.spineDesign);
   const penetratesBook = volumes.some((body, index) => volumes.slice(index + 1).some((other) => (
-    (Matter.Collision.collides(body, other)?.depth ?? 0) > 0.5
+    (Matter.Collision.collides(body, other)?.depth ?? 0) > 0.25
   )));
   if (penetratesBook) return;
   for (const body of bodies) {
@@ -314,6 +314,16 @@ function removeSimulation() {
     el.style.bottom = '';
     delete el.dataset.supportedRow;
   }
+}
+
+function spineContactDistance(left, right) {
+  // Both bodies start at x=0 on the same shelf. Find the first separating axis
+  // as the second spine slides right, so angled corners can meet without crossing.
+  const axes = [...left.axes, ...right.axes].filter((axis) => Math.abs(axis.x) > 1e-6);
+  return Math.min(...axes.map((axis) => {
+    const project = (point) => point.x + point.y * axis.y / axis.x;
+    return Math.max(...left.vertices.map(project)) - Math.min(...right.vertices.map(project));
+  }));
 }
 
 function configureStage() {
@@ -357,38 +367,19 @@ function configureStage() {
   const rightWall = Matter.Bodies.rectangle(width + wall / 2, height / 2, wall, height * 2, { isStatic: true, label: 'shelf-right' });
   Matter.Composite.add(engine.world, hasTwoRows ? [floor, middleSupport, leftWall, rightWall] : [floor, leftWall, rightWall]);
 
-  const xPositions = new Array(books.length);
-  const arrangeLane = (from, count) => {
-    const laneBooks = books.slice(from, from + count);
-    const occupiedWidth = laneWidth(laneBooks);
-    let cursor = Math.max(14, (width - occupiedWidth) / 2);
-    laneBooks.forEach((book, lane) => {
-      if (isAccessory(book)) return;
-      const footprint = projectedWidth(book);
-      xPositions[from + lane] = cursor + footprint / 2;
-      cursor += footprint + objectGap;
-    });
-  };
-  arrangeLane(0, upperCount);
-  if (hasTwoRows) arrangeLane(upperCount, books.length - upperCount);
   const stackIndex = books.findIndex((book) => book.dataset.renderArchetype === 'horizontal_notebook_stack');
-  books.forEach((book, index) => {
-    if (isAccessory(book)) xPositions[index] = stackIndex >= 0 ? xPositions[stackIndex] - 12 : width - 75;
-  });
-
   bodies = books.map((el, index) => {
     const lower = hasTwoRows && index >= upperCount;
     const supportY = lower ? floorY : midShelf;
     const bookWidth = el.offsetWidth;
     const bookHeight = el.offsetHeight;
-    const x = xPositions[index];
     el.style.touchAction = finePointer ? 'none' : 'pan-y';
     el.dataset.supportedRow = lower ? 'lower' : 'upper';
     const initialAngle = angles.get(el);
     const restingPlane = isAccessory(el) && stackIndex >= 0 ? supportY - books[stackIndex].offsetHeight : supportY;
     const projectedHeight = Math.abs(Math.cos(initialAngle)) * bookHeight + Math.abs(Math.sin(initialAngle)) * bookWidth;
     const y = restingPlane - projectedHeight / 2;
-    const body = Matter.Bodies.rectangle(x, y, bookWidth, bookHeight, {
+    const body = Matter.Bodies.rectangle(0, y, bookWidth, bookHeight, {
       chamfer: el.dataset.spineDesign ? undefined : { radius: [4, 5, 2, 2] },
       angle: initialAngle,
       density: 0.001 + (index % 3) * 0.0003,
@@ -403,9 +394,37 @@ function configureStage() {
     el.style.left = '0px';
     el.style.top = '0px';
     el.style.bottom = 'auto';
-    el.style.transform = `translate3d(${x - bookWidth / 2}px, ${y - bookHeight / 2}px, 0) rotate(${initialAngle}rad)`;
     return body;
   });
+
+  const arrangeLane = (from, to) => {
+    const standing = bodies.slice(from, to).filter((body) => !isAccessory(body.plugin.element));
+    let x = 0;
+    const placements = standing.map((body, index) => {
+      const previous = standing[index - 1];
+      if (previous) {
+        const bothBooks = previous.plugin.element.dataset.spineDesign && body.plugin.element.dataset.spineDesign;
+        x += bothBooks
+          ? spineContactDistance(previous, body) + 0.4
+          : previous.bounds.max.x - body.bounds.min.x + objectGap;
+      }
+      return { body, x };
+    });
+    const left = Math.min(...placements.map(({ body, x }) => x + body.bounds.min.x));
+    const right = Math.max(...placements.map(({ body, x }) => x + body.bounds.max.x));
+    const offset = (width - left - right) / 2;
+    for (const placement of placements) {
+      Matter.Body.setPosition(placement.body, { x: offset + placement.x, y: placement.body.position.y });
+    }
+  };
+  arrangeLane(0, upperCount);
+  if (hasTwoRows) arrangeLane(upperCount, books.length);
+  for (const body of bodies) {
+    if (isAccessory(body.plugin.element)) {
+      const x = stackIndex >= 0 ? bodies[stackIndex].position.x - 12 : width - 75;
+      Matter.Body.setPosition(body, { x, y: body.position.y });
+    }
+  }
 
   // Independent rigid volumes: contact and friction, not invisible elastic links.
   Matter.Composite.add(engine.world, bodies);

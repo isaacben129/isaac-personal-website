@@ -1,89 +1,175 @@
-/* The cutout contains the physical book and its printed typography. */
+/* Project books have individually typeset bindings. */
 .shelf-object[data-spine-design] { border:0; border-radius:0; background:transparent; box-shadow:none; }
 .shelf-object[data-spine-design]::before,.shelf-object[data-spine-design]::after,
 .shelf-object[data-spine-design] .object-surface::before,.shelf-object[data-spine-design] .object-surface::after,
 .shelf-object[data-spine-design] .object-construction,.shelf-object[data-spine-design] .object-highlight,
 .shelf-object[data-spine-design] .object-contact { display:none; }
 .shelf-object[data-spine-design] .object-surface { display:block; padding:0; overflow:visible; background:transparent; box-shadow:none; }
-.generated-spine-image { display:block; width:100%; height:100%; object-fit:fill; pointer-events:none; user-select:none; }
+/* Spine artwork is set in live type. The grain, hinge and trim stay in the face. */
+.shelf-object[data-spine-design='cherry'] { --object-tilt: 1.8deg; }
+.shelf-object[data-spine-design='held'] { --object-tilt: 0deg; }
+.shelf-object[data-spine-design='fapcount'] { --object-tilt: -1.5deg; }
+.shelf-object[data-spine-design='careledger'] { --object-tilt: 0deg; }
 
-/* The case, jacket turn and paper all sit within the collision footprint. */
 .book-volume {
-  --board: #ddceab;
-  --rim: #a79672;
-  --hinge: #48382669;
-  --gloss: .22;
-  --jacket-turn: clamp(3px, 15%, 11px);
   --case-radius: 2px;
-  --cap: 3px;
+  --finish: .14;
+  --spine-material: var(--material-jacket);
   position: absolute;
-  inset: 0 2px;
-  overflow: hidden;
+  inset: 0;
   isolation: isolate;
   pointer-events: none;
 }
 .book-spine-face {
   position: absolute;
-  inset: 0 calc(var(--jacket-turn) - 1px) 0 0;
-  z-index: 1;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
   overflow: hidden;
+  container-type: size;
   border-radius: var(--case-radius);
+  color: var(--spine-ink);
+  background:
+    linear-gradient(90deg, #0003, #fff2 11%, transparent 23% 80%, #0002 92%, #0005),
+    var(--spine-material) center / 165px,
+    var(--binding);
+  background-blend-mode: normal, soft-light;
+  box-shadow: inset 0 -2px #0004, inset 0 1px #fff6;
 }
 .book-spine-face::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 64% 70% at 21% 22%, #fff8, #fff1 60%, transparent);
-  opacity: var(--gloss);
+  background: radial-gradient(ellipse 74% 72% at 29% 20%, #fff7, transparent);
+  opacity: var(--finish);
 }
-.book-jacket-edge,
+.book-spine-title {
+  position: absolute;
+  z-index: 1;
+  top: var(--title-start, 15%);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  line-height: 1;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.book-spine-mark {
+  position: absolute;
+  inset-inline: 18%;
+  bottom: 9%;
+  height: 7%;
+}
 .book-page-block {
   position: absolute;
-  right: 0;
-  width: var(--jacket-turn);
-}
-.book-jacket-edge {
-  inset-block: 1px 0;
-  clip-path: polygon(0 0, 100% var(--cap), 100% calc(100% - 1px), 0 100%);
-  background:
-    linear-gradient(90deg, var(--hinge), transparent 44%, #fff2 88%, var(--rim)),
-    var(--material-jacket) 34% 45% / 155px,
-    var(--board);
-  background-blend-mode: normal, multiply;
-  box-shadow: inset 0 -2px var(--rim);
-}
-.book-page-block {
   z-index: 2;
-  top: 1px;
-  height: calc(var(--cap) + 2px);
-  clip-path: polygon(0 0, 100% 48%, 100% 100%, 0 45%);
-  border-right: 1px solid var(--rim);
-  background: repeating-linear-gradient(14deg, #ac9e83 0 .7px, #e6ddcb .7px 1.6px);
-}
-[data-spine-design='cherry'] .book-volume { --board: #f0e5cb; --rim: #c6b193; --gloss: .16; }
-[data-spine-design='held'] .book-volume {
-  --board: #55313e;
-  --rim: #3b222b;
-  --hinge: #21111996;
-  --gloss: .11;
-  --cap: 5px;
-  --case-radius: 4px 2px 2px 4px;
-}
-[data-spine-design='fapcount'] .book-volume {
-  --board: #d75e33;
-  --rim: #a13f27;
-  --gloss: .3;
-  --cap: 2px;
-  --case-radius: 1px;
-  --jacket-turn: 3px;
-}
-[data-spine-design='careledger'] .book-volume {
-  --board: #365541;
-  --rim: #20382a;
-  --gloss: .18;
-  --cap: 5px;
+  top: 0;
+  inset-inline: 7%;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(#eee4cf, #aa987c);
 }
 
+[data-spine-design='cherry'] .book-volume {
+  --binding: #b62338;
+  --spine-ink: #fff2d9;
+  --title-start: 17%;
+}
+[data-spine-design='cherry'] .book-spine-title {
+  font: 750 clamp(13px, 68cqi, 32px)/1 var(--font-display);
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+[data-spine-design='cherry'] .book-spine-mark {
+  inset: auto 0 1.25px;
+  height: 12%;
+  background: #f4e5c5;
+}
+[data-spine-design='cherry'] .book-spine-mark::after {
+  content: '';
+  position: absolute;
+  inset: 27% 19%;
+  background:
+    radial-gradient(circle, #ad2638 43%, transparent 46%) 28% 50% / 54% 70% no-repeat,
+    radial-gradient(circle, #ad2638 43%, transparent 46%) 72% 50% / 54% 70% no-repeat;
+}
+
+[data-spine-design='held'] .book-volume {
+  --binding: #352b45;
+  --spine-ink: #edd39a;
+  --spine-material: var(--material-board);
+  --case-radius: 4px;
+  --title-start: 20%;
+  --finish: .09;
+}
+[data-spine-design='held'] .book-spine-face::before {
+  content: '';
+  position: absolute;
+  inset: 9% 11%;
+  border: 1px solid #cfac6278;
+  box-shadow: inset 0 0 0 3px #352b4570;
+}
+[data-spine-design='held'] .book-spine-title {
+  font: 550 clamp(19px, 56cqi, 40px)/1 var(--font-body);
+  transform: rotate(180deg);
+  letter-spacing: .04em;
+}
+[data-spine-design='held'] .book-spine-mark {
+  inset-inline: 32%;
+  bottom: 16%;
+  height: 10%;
+  border-block: 1px solid #cfac62;
+  background: radial-gradient(ellipse at center, #e6c784 0 12%, transparent 14%);
+}
+
+[data-spine-design='fapcount'] .book-volume {
+  --binding: #263a5f;
+  --spine-ink: #f9e6a4;
+  --title-start: 24%;
+  --case-radius: 1px;
+  --finish: .19;
+}
+[data-spine-design='fapcount'] .book-spine-face::before {
+  content: '';
+  position: absolute;
+  inset: 4% 0 auto;
+  height: 12%;
+  background: #d89555;
+  box-shadow: 0 3px #201e2c, 0 4px #e3ae73;
+}
+[data-spine-design='fapcount'] .book-spine-title {
+  font: 600 clamp(8px, 56cqi, 17px)/1 var(--font-utility);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+[data-spine-design='fapcount'] .book-spine-mark {
+  background: repeating-linear-gradient(0deg, #da9859 0 1px, transparent 1px 4px);
+  height: 5%;
+}
+
+[data-spine-design='careledger'] .book-volume {
+  --binding: #c9cca8;
+  --spine-ink: #293d2d;
+  --spine-material: var(--material-board);
+  --title-start: 13%;
+  --finish: .11;
+}
+[data-spine-design='careledger'] .book-spine-title {
+  font: 650 clamp(12px, min(45cqi, 7.2cqb), 32px)/1 var(--font-body);
+  letter-spacing: -.04em;
+}
+[data-spine-design='careledger'] .book-spine-mark {
+  inset: auto 0 1.25px;
+  height: 21%;
+  border-top: 4px double #e1dfbd;
+  background: #344c37;
+}
+[data-spine-design='careledger'] .book-spine-mark::after {
+  content: '';
+  position: absolute;
+  inset: 24% 32% 32%;
+  border-block: 1px solid #c9cca8;
+}
 .shelf-object[data-spine-design]:focus-visible {
   outline: 2px solid var(--color-tertiary);
   outline-offset: -1px;
@@ -91,6 +177,10 @@
 
 @media (min-width: 761px) {
   .shelf-stage:not(.is-physical) .shelf-object { flex-shrink: 1; min-width: 0; }
+}
+@media (max-width: 767px) {
+  [data-spine-design='cherry'] .book-spine-title { font-size: clamp(12px, 61cqi, 26px); }
+  [data-spine-design='held'] .book-spine-title { font-size: clamp(14px, 48cqi, 30px); }
 }
 @media (max-width: 760px) {
   .shelf-stage:not(.is-physical) .shelf-collection {

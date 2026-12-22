@@ -102,9 +102,9 @@ const portraitSrc = '/images/isaac-portrait.jpg';
                 {item.kind === 'book' && 'spineDesign' in item && (
                   <span class="book-volume">
                     <span class="book-spine-face">
-                      <img class="generated-spine-image" src={`/images/books/${item.spineDesign}-spine.webp`} alt="" draggable="false" />
+                      <span class="book-spine-title">{item.title}</span>
+                      <span class="book-spine-mark"></span>
                     </span>
-                    <span class="book-jacket-edge"></span>
                     <span class="book-page-block"></span>
                   </span>
                 )}

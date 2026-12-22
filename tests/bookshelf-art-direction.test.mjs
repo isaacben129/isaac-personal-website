@@ -29,9 +29,9 @@ test('shelf renderer has explicit physical layers and at least five distinguisha
   for (const value of archetypes.slice(4)) assert.match(shelfCss, new RegExp(`data-render-archetype=['"]${value}['"]`));
   for (const design of ['cherry','held','fapcount','careledger']) {
     assert.match(data, new RegExp(`spineDesign: '${design}'`));
-    assert.match(page, /generated-spine-image/);
-    assert.match(shelfCss, /\.generated-spine-image/);
+    assert.match(shelfCss, new RegExp(`data-spine-design=['"]${design}['"]\\] \\.book-spine-title`));
   }
+  assert.match(page, /book-spine-title/);
 });
 
 test('opened artifact uses type-specific structures rather than a universal two-page visual', () => {
