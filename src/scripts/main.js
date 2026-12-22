@@ -276,6 +276,13 @@ const shelfMetrics = () => {
 };
 
 function updateBookViews() {
+  // A drag constraint can briefly push through the contact solved earlier in the same tick.
+  // Draw the last separated pose until the solver restores clearance.
+  const volumes = bodies.filter((body) => body.plugin.element.dataset.spineDesign);
+  const penetratesBook = volumes.some((body, index) => volumes.slice(index + 1).some((other) => (
+    (Matter.Collision.collides(body, other)?.depth ?? 0) > 0.5
+  )));
+  if (penetratesBook) return;
   for (const body of bodies) {
     const el = body.plugin.element;
     if (!el) continue;
@@ -288,6 +295,7 @@ function removeSimulation() {
   if (runner) Matter.Runner.stop(runner);
   if (renderLoop) Matter.Events.off(engine, 'afterUpdate', renderLoop);
   if (engine) {
+    Matter.Events.off(engine, 'beforeUpdate', stepDrag);
     Matter.Composite.clear(engine.world, false, true);
     Matter.Engine.clear(engine);
   }
@@ -327,9 +335,17 @@ function configureStage() {
   stage.style.setProperty('--shelf-fit', '1');
   const isAccessory = (book) => book.dataset.renderArchetype === 'certificate_keyring';
   const objectGap = mobileLayout ? 8 : 4;
+  const angles = new Map(books.map((book) => [
+    book,
+    (Number.parseFloat(getComputedStyle(book).getPropertyValue('--object-tilt')) || 0) * Math.PI / 180,
+  ]));
+  const projectedWidth = (book) => {
+    const angle = angles.get(book);
+    return Math.abs(Math.cos(angle)) * book.offsetWidth + Math.abs(Math.sin(angle)) * book.offsetHeight;
+  };
   const laneWidth = (lane) => {
     const standing = lane.filter((book) => !isAccessory(book));
-    return standing.reduce((sum, book) => sum + book.offsetWidth, 0) + Math.max(0, standing.length - 1) * objectGap;
+    return standing.reduce((sum, book) => sum + projectedWidth(book), 0) + Math.max(0, standing.length - 1) * objectGap;
   };
   const widestLane = Math.max(laneWidth(books.slice(0, upperCount)), hasTwoRows ? laneWidth(books.slice(upperCount)) : 0);
   if (widestLane > width - 40) stage.style.setProperty('--shelf-fit', String((width - 48) / widestLane));
@@ -348,8 +364,9 @@ function configureStage() {
     let cursor = Math.max(14, (width - occupiedWidth) / 2);
     laneBooks.forEach((book, lane) => {
       if (isAccessory(book)) return;
-      xPositions[from + lane] = cursor + book.offsetWidth / 2;
-      cursor += book.offsetWidth + objectGap;
+      const footprint = projectedWidth(book);
+      xPositions[from + lane] = cursor + footprint / 2;
+      cursor += footprint + objectGap;
     });
   };
   arrangeLane(0, upperCount);
@@ -367,12 +384,12 @@ function configureStage() {
     const x = xPositions[index];
     el.style.touchAction = finePointer ? 'none' : 'pan-y';
     el.dataset.supportedRow = lower ? 'lower' : 'upper';
-    const initialAngle = Number.parseFloat(getComputedStyle(el).getPropertyValue('--object-tilt')) * Math.PI / 180 || 0;
+    const initialAngle = angles.get(el);
     const restingPlane = isAccessory(el) && stackIndex >= 0 ? supportY - books[stackIndex].offsetHeight : supportY;
     const projectedHeight = Math.abs(Math.cos(initialAngle)) * bookHeight + Math.abs(Math.sin(initialAngle)) * bookWidth;
     const y = restingPlane - projectedHeight / 2;
     const body = Matter.Bodies.rectangle(x, y, bookWidth, bookHeight, {
-      chamfer: { radius: [4, 5, 2, 2] },
+      chamfer: el.dataset.spineDesign ? undefined : { radius: [4, 5, 2, 2] },
       angle: initialAngle,
       density: 0.001 + (index % 3) * 0.0003,
       friction: 0.72,
@@ -392,6 +409,7 @@ function configureStage() {
 
   // Independent rigid volumes: contact and friction, not invisible elastic links.
   Matter.Composite.add(engine.world, bodies);
+  Matter.Events.on(engine, 'beforeUpdate', stepDrag);
   runner = Matter.Runner.create({ delta: 1000 / 60, maxFrameTime: 1000 / 30, isFixed: true });
   renderLoop = () => {
     updateBookViews();
@@ -429,11 +447,6 @@ function setBooksPaused(paused) {
   setStatus(paused ? 'PAUSED · USE A SPINE TO WAKE' : 'IN MOTION');
 }
 
-function nudgeBody(body, dx, dy, impulse = 0.035) {
-  Matter.Sleeping.set(body, false);
-  Matter.Body.applyForce(body, body.position, { x: dx * impulse, y: dy * impulse });
-}
-
 function wakeShelf() {
   if (!engine || reduceMotion.matches) return;
   if (!runner) runner = Matter.Runner.create({ delta: 1000 / 60, maxFrameTime: 1000 / 30, isFixed: true });
@@ -458,10 +471,10 @@ function beginDrag(event, el) {
   const joint = Matter.Constraint.create({
     pointA: point, bodyB: body,
     pointB: { x: point.x - body.position.x, y: point.y - body.position.y },
-    length: 0, stiffness: 0.16, damping: 0.12,
+    length: 0, stiffness: 0.09, damping: 0.12,
   });
   Matter.Composite.add(engine.world, joint);
-  dragState = { pointerId: event.pointerId, body, joint, start: point };
+  dragState = { pointerId: event.pointerId, body, joint, start: point, target: point };
   el.setPointerCapture(event.pointerId);
   Matter.Sleeping.set(body, false);
   setStatus('DRAGGING · RELEASE TO SETTLE');
@@ -470,7 +483,18 @@ function beginDrag(event, el) {
 function moveDrag(event) {
   if (!dragState || dragState.pointerId !== event.pointerId) return;
   const p = eventPosition(event);
-  dragState.joint.pointA = { x: Math.max(20, Math.min(stage.clientWidth - 20, p.x)), y: Math.max(20, Math.min(stage.clientHeight - 40, p.y)) };
+  dragState.target = { x: Math.max(20, Math.min(stage.clientWidth - 20, p.x)), y: Math.max(20, Math.min(stage.clientHeight - 40, p.y)) };
+}
+
+function stepDrag() {
+  if (!dragState) return;
+  const { joint, target } = dragState;
+  // Limit the pull from the actual grip so a fast pointer move cannot drive a book through a neighbor.
+  const grip = Matter.Constraint.pointBWorld(joint);
+  const pull = Matter.Vector.sub(target, grip);
+  const maxPull = 8;
+  const fraction = maxPull / Math.max(maxPull, Matter.Vector.magnitude(pull));
+  joint.pointA = Matter.Vector.add(grip, Matter.Vector.mult(pull, fraction));
 }
 
 function endDrag(event) {
@@ -488,7 +512,7 @@ function handleKey(event, el) {
   const index = books.indexOf(el);
   const body = bodies[index];
   if (!body) return;
-  const step = event.shiftKey ? 28 : 12;
+  const step = event.shiftKey ? 5 : 2.5;
   const keyMap = {
     ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
   };
@@ -501,10 +525,20 @@ function handleKey(event, el) {
   const delta = keyMap[event.key];
   if (!delta) return;
   event.preventDefault();
+  const velocity = { x: delta[0], y: delta[1] };
+  if (reduceMotion.matches) {
+    const previous = { ...body.position };
+    Matter.Body.setPosition(body, Matter.Vector.add(previous, velocity));
+    const others = Matter.Composite.allBodies(engine.world).filter((candidate) => candidate !== body);
+    if (Matter.Query.collides(body, others).length) {
+      Matter.Body.setPosition(body, previous);
+    }
+    updateBookViews();
+    return;
+  }
   wakeShelf();
-  Matter.Body.setPosition(body, { x: body.position.x + delta[0], y: body.position.y + delta[1] }, true);
-  if (!reduceMotion.matches) nudgeBody(body, delta[0] / step, delta[1] / step, 0.018);
-  updateBookViews();
+  Matter.Sleeping.set(body, false);
+  Matter.Body.setVelocity(body, velocity);
   setStatus('MOVED · SETTLING');
 }
 

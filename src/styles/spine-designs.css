@@ -5,120 +5,109 @@
 .shelf-object[data-spine-design] .object-construction,.shelf-object[data-spine-design] .object-highlight,
 .shelf-object[data-spine-design] .object-contact { display:none; }
 .shelf-object[data-spine-design] .object-surface { display:block; padding:0; overflow:visible; background:transparent; box-shadow:none; }
-.generated-spine-image { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; filter:drop-shadow(2px 2px 1px #211a1726); }
+.generated-spine-image { display:block; width:100%; height:100%; object-fit:fill; pointer-events:none; user-select:none; }
 
-/* Keep the physics hitbox on the spine and turn the book inside it. */
-.shelf-object[data-spine-design] .object-surface {
-  perspective: 920px;
+/* The case, jacket turn and paper all sit within the collision footprint. */
+.book-volume {
+  --board: #ddceab;
+  --rim: #a79672;
+  --hinge: #48382669;
+  --gloss: .22;
+  --jacket-turn: clamp(3px, 15%, 11px);
+  --case-radius: 2px;
+  --cap: 3px;
+  position: absolute;
+  inset: 0 2px;
+  overflow: hidden;
+  isolation: isolate;
   pointer-events: none;
 }
-.book-volume {
-  --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .69);
-  --book-angle: -5deg;
-  --board: #e9d8b8;
-  --cover-ink: #922a2d;
-  --finish: .6;
+.book-spine-face {
   position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: translateZ(var(--book-lift, 0px)) rotateY(var(--book-angle));
-  transition: transform 480ms cubic-bezier(.2, .7, .2, 1);
+  inset: 0 calc(var(--jacket-turn) - 1px) 0 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--case-radius);
 }
-.book-spine-face,
-.book-cover-face,
-.book-page-block {
-  position: absolute;
-  backface-visibility: hidden;
-}
-.book-spine-face { inset: 0; }
-.book-spine-face::after,
-.book-cover-face::after {
+.book-spine-face::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(116deg, transparent 33%, #fff3 46%, #fff8 49%, #fff2 54%, transparent 66%);
-  background-size: 265% 100%;
-  background-position: var(--light-position, 85%) 0;
-  opacity: var(--finish);
-  transition: background-position 480ms ease-out;
+  background: radial-gradient(ellipse 64% 70% at 21% 22%, #fff8, #fff1 60%, transparent);
+  opacity: var(--gloss);
 }
-.book-spine-face::after { inset: 2px 8%; border-radius: 3px; }
-.book-cover-face {
-  inset: 0 auto 0 100%;
-  width: var(--cover-width);
-  transform: rotateY(90deg);
-  transform-origin: left;
-  display: grid;
-  align-items: center;
-  padding: 9%;
-  container-type: inline-size;
-  border-radius: 0 2px 2px 0;
-  color: var(--cover-ink);
+.book-jacket-edge,
+.book-page-block {
+  position: absolute;
+  right: 0;
+  width: var(--jacket-turn);
+}
+.book-jacket-edge {
+  inset-block: 1px 0;
+  clip-path: polygon(0 0, 100% var(--cap), 100% calc(100% - 1px), 0 100%);
   background:
-    linear-gradient(90deg, #0005, #fff5 1.5%, #0002 3%, transparent 6%, #0001 97%, #0003),
-    url('/images/materials/printed-jacket.webp') center / 210px,
+    linear-gradient(90deg, var(--hinge), transparent 44%, #fff2 88%, var(--rim)),
+    var(--material-jacket) 34% 45% / 155px,
     var(--board);
   background-blend-mode: normal, multiply;
-  box-shadow: inset 0 1px #fff8, inset 0 -2px #0004;
-}
-.book-cover-face b {
-  font: 700 28cqi/.92 var(--font-display);
-  letter-spacing: -.035em;
-  padding-inline: 10%;
+  box-shadow: inset 0 -2px var(--rim);
 }
 .book-page-block {
-  inset: 0 3px auto;
-  height: var(--cover-width);
-  border-inline: 2px solid var(--board);
-  background: repeating-linear-gradient(90deg, #d4c6af 0 1px, #eee4d1 1px 2px, #e1d5bd 2px 3px);
-  box-shadow: inset 0 4px 9px #45362429;
-  transform: rotateX(-90deg);
-  transform-origin: top;
+  z-index: 2;
+  top: 1px;
+  height: calc(var(--cap) + 2px);
+  clip-path: polygon(0 0, 100% 48%, 100% 100%, 0 45%);
+  border-right: 1px solid var(--rim);
+  background: repeating-linear-gradient(14deg, #ac9e83 0 .7px, #e6ddcb .7px 1.6px);
 }
-[data-spine-design='held'] .book-volume { --board: #55313e; --cover-ink: #e9c588; --finish: .33; }
-[data-spine-design='held'] .book-cover-face b {
-  margin-inline: 8%;
-  padding: 15% 0;
-  border-block: 1px solid currentColor;
-  font: 600 24cqi/1 var(--font-body);
-  letter-spacing: .03em;
-  text-align: center;
+[data-spine-design='cherry'] .book-volume { --board: #f0e5cb; --rim: #c6b193; --gloss: .16; }
+[data-spine-design='held'] .book-volume {
+  --board: #55313e;
+  --rim: #3b222b;
+  --hinge: #21111996;
+  --gloss: .11;
+  --cap: 5px;
+  --case-radius: 4px 2px 2px 4px;
 }
-[data-spine-design='fapcount'] .book-volume { --board: #ce592e; --cover-ink: #fff1ce; --finish: .82; }
-[data-spine-design='fapcount'] .book-cover-face b { font-size: 29cqi; text-transform: uppercase; }
-[data-spine-design='careledger'] .book-volume { --board: #354c37; --cover-ink: #303a29; --finish: .52; --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .79); }
-[data-spine-design='careledger'] .book-cover-face b {
-  margin-inline: 9%;
-  padding: 10% 3%;
-  background: #eee1bb;
-  font: 600 14cqi/1 var(--font-body);
-  text-align: center;
+[data-spine-design='fapcount'] .book-volume {
+  --board: #d75e33;
+  --rim: #a13f27;
+  --gloss: .3;
+  --cap: 2px;
+  --case-radius: 1px;
+  --jacket-turn: 3px;
 }
-.shelf-object[data-spine-design]:focus-visible:not(:active) {
-  z-index: 1000 !important;
+[data-spine-design='careledger'] .book-volume {
+  --board: #365541;
+  --rim: #20382a;
+  --gloss: .18;
+  --cap: 5px;
+}
+
+.shelf-object[data-spine-design]:focus-visible {
   outline: 2px solid var(--color-tertiary);
-  outline-offset: 4px;
-  --book-lift: 24px;
-  --light-position: 18%;
+  outline-offset: -1px;
 }
-.shelf-object[data-spine-design]:focus-visible:not(:active) .book-volume { --book-angle: -76deg; }
 
-@media (hover: hover) and (pointer: fine) {
-  .shelf-object[data-spine-design]:hover:not(:active) {
-    z-index: 1001 !important;
-    --book-lift: 24px;
-    --light-position: 18%;
+@media (min-width: 761px) {
+  .shelf-stage:not(.is-physical) .shelf-object { flex-shrink: 1; min-width: 0; }
+}
+@media (max-width: 760px) {
+  .shelf-stage:not(.is-physical) .shelf-collection {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 47% 1fr;
+    align-items: end;
+    justify-items: center;
+    padding-inline: 5%;
   }
-  .shelf-object[data-spine-design]:hover:not(:active) .book-volume { --book-angle: -76deg; }
-}
-
-@media (max-width: 767px) {
-  .book-volume { --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .43); }
-  [data-spine-design='careledger'] .book-volume { --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .49); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .book-volume, .book-spine-face::after, .book-cover-face::after { transition: none; }
+  .shelf-stage:not(.is-physical) .shelf-object {
+    position: relative;
+    inset: auto;
+    max-width: calc(100% - 6px);
+    max-height: calc(100% - 8px);
+  }
+  .shelf-stage:not(.is-physical) .shelf-object:nth-child(n+5) { margin-bottom: 30px; }
 }
 
 .shelf-object:has(.generated-object-image) { border:0; padding:0; border-radius:0; background:transparent; box-shadow:none; }
