@@ -102,10 +102,10 @@ const portraitSrc = '/images/isaac-portrait.jpg';
                 {item.kind === 'book' && 'spineDesign' in item && (
                   <span class="book-volume">
                     <span class="book-spine-face">
+                      <img class="book-spine-render" src={`/images/books/${item.spineDesign}-binding.webp`} alt="" draggable="false" />
                       <span class="book-spine-title">{item.title}</span>
-                      <span class="book-spine-mark"></span>
+                      {item.spineDesign === 'cherry' && <span class="book-spine-mark"></span>}
                     </span>
-                    <span class="book-page-block"></span>
                   </span>
                 )}
                 {item.renderArchetype === 'olive_ring_binder' && <img class="generated-object-image" src="/images/objects/binder.webp" alt="" draggable="false" />}

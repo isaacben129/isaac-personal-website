@@ -5,20 +5,25 @@
 .shelf-object[data-spine-design] .object-construction,.shelf-object[data-spine-design] .object-highlight,
 .shelf-object[data-spine-design] .object-contact { display:none; }
 .shelf-object[data-spine-design] .object-surface { display:block; padding:0; overflow:visible; background:transparent; box-shadow:none; }
-/* Spine artwork is set in live type. The grain, hinge and trim stay in the face. */
+/* Rendered materials face forward while the collision bodies set the lean. */
 .shelf-object[data-spine-design='cherry'] { --object-tilt: 1.8deg; }
 .shelf-object[data-spine-design='held'] { --object-tilt: 0deg; }
 .shelf-object[data-spine-design='fapcount'] { --object-tilt: -1.5deg; }
 .shelf-object[data-spine-design='careledger'] { --object-tilt: 0deg; }
 
 .book-volume {
-  --case-radius: 2px;
-  --finish: .14;
-  --spine-material: var(--material-jacket);
   position: absolute;
   inset: 0;
   isolation: isolate;
   pointer-events: none;
+}
+.book-volume::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 -2px;
+  height: 6px;
+  background: radial-gradient(ellipse, #251b1150, transparent 72%);
 }
 .book-spine-face {
   position: absolute;
@@ -26,149 +31,72 @@
   display: grid;
   justify-items: center;
   align-items: start;
-  overflow: hidden;
   container-type: size;
-  border-radius: var(--case-radius);
   color: var(--spine-ink);
-  background:
-    linear-gradient(90deg, #0003, #fff2 11%, transparent 23% 80%, #0002 92%, #0005),
-    var(--spine-material) center / 165px,
-    var(--binding);
-  background-blend-mode: normal, soft-light;
-  box-shadow: inset 0 -2px #0004, inset 0 1px #fff6;
 }
-.book-spine-face::after {
-  content: '';
+.book-spine-render {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 74% 72% at 29% 20%, #fff7, transparent);
-  opacity: var(--finish);
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
 }
 .book-spine-title {
   position: absolute;
-  z-index: 1;
-  top: var(--title-start, 15%);
+  top: var(--title-start);
   writing-mode: vertical-rl;
   white-space: nowrap;
-  line-height: 1;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  text-shadow: 0 1px 1px #21100a4d;
 }
-.book-spine-mark {
-  position: absolute;
-  inset-inline: 18%;
-  bottom: 9%;
-  height: 7%;
-}
-.book-page-block {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  inset-inline: 7%;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(#eee4cf, #aa987c);
-}
-
 [data-spine-design='cherry'] .book-volume {
-  --binding: #b62338;
-  --spine-ink: #fff2d9;
+  --spine-ink: #fff0d0;
   --title-start: 17%;
 }
 [data-spine-design='cherry'] .book-spine-title {
-  font: 750 clamp(13px, 68cqw, 32px)/1 var(--font-display);
-  letter-spacing: .015em;
+  font: 700 clamp(13px, 60cqw, 29px)/1 var(--font-display);
+  letter-spacing: .035em;
   text-transform: uppercase;
 }
-[data-spine-design='cherry'] .book-spine-mark {
-  inset: auto 0 1.25px;
-  height: 12%;
-  background: #f4e5c5;
-}
-[data-spine-design='cherry'] .book-spine-mark::after {
-  content: '';
+.book-spine-mark {
   position: absolute;
-  inset: 27% 19%;
+  inset: auto 23% 3.5%;
+  height: 3%;
   background:
-    radial-gradient(circle, #ad2638 43%, transparent 46%) 28% 50% / 54% 70% no-repeat,
-    radial-gradient(circle, #ad2638 43%, transparent 46%) 72% 50% / 54% 70% no-repeat;
+    radial-gradient(circle, #8f2031 40%, transparent 44%) 28% 50% / 54% 70% no-repeat,
+    radial-gradient(circle, #8f2031 40%, transparent 44%) 72% 50% / 54% 70% no-repeat;
 }
 
 [data-spine-design='held'] .book-volume {
-  --binding: #352b45;
-  --spine-ink: #edd39a;
-  --spine-material: var(--material-board);
-  --case-radius: 4px;
+  --spine-ink: #e5c779;
   --title-start: 20%;
-  --finish: .09;
-}
-[data-spine-design='held'] .book-spine-face::before {
-  content: '';
-  position: absolute;
-  inset: 9% 11%;
-  border: 1px solid #cfac6278;
-  box-shadow: inset 0 0 0 3px #352b4570;
 }
 [data-spine-design='held'] .book-spine-title {
-  font: 550 clamp(19px, 56cqw, 40px)/1 var(--font-body);
+  font: 550 clamp(16px, 49cqw, 36px)/1 var(--font-body);
   transform: rotate(180deg);
   letter-spacing: .04em;
 }
-[data-spine-design='held'] .book-spine-mark {
-  inset-inline: 32%;
-  bottom: 16%;
-  height: 10%;
-  border-block: 1px solid #cfac62;
-  background: radial-gradient(ellipse at center, #e6c784 0 12%, transparent 14%);
-}
 
 [data-spine-design='fapcount'] .book-volume {
-  --binding: #263a5f;
-  --spine-ink: #f9e6a4;
-  --title-start: 24%;
-  --case-radius: 1px;
-  --finish: .19;
-}
-[data-spine-design='fapcount'] .book-spine-face::before {
-  content: '';
-  position: absolute;
-  inset: 4% 0 auto;
-  height: 12%;
-  background: #d89555;
-  box-shadow: 0 3px #201e2c, 0 4px #e3ae73;
+  --spine-ink: #ffdf9b;
+  --title-start: 25%;
 }
 [data-spine-design='fapcount'] .book-spine-title {
-  font: 600 clamp(8px, min(56cqw, 8cqh), 17px)/1 var(--font-utility);
-  letter-spacing: .07em;
+  font: 600 clamp(8px, min(55cqw, 8cqh), 16px)/1 var(--font-utility);
+  letter-spacing: .055em;
   text-transform: uppercase;
-}
-[data-spine-design='fapcount'] .book-spine-mark {
-  background: repeating-linear-gradient(0deg, #da9859 0 1px, transparent 1px 4px);
-  height: 5%;
 }
 
 [data-spine-design='careledger'] .book-volume {
-  --binding: #c9cca8;
-  --spine-ink: #293d2d;
-  --spine-material: var(--material-board);
-  --title-start: 13%;
-  --finish: .11;
+  --spine-ink: #1e3829;
+  --title-start: 15%;
 }
 [data-spine-design='careledger'] .book-spine-title {
-  font: 650 clamp(12px, min(45cqw, 8cqh), 32px)/1 var(--font-body);
-  letter-spacing: -.04em;
-}
-[data-spine-design='careledger'] .book-spine-mark {
-  inset: auto 0 1.25px;
-  height: 21%;
-  border-top: 4px double #e1dfbd;
-  background: #344c37;
-}
-[data-spine-design='careledger'] .book-spine-mark::after {
-  content: '';
-  position: absolute;
-  inset: 24% 32% 32%;
-  border-block: 1px solid #c9cca8;
+  font: 650 clamp(12px, min(40cqw, 7.8cqh), 31px)/1 var(--font-body);
+  letter-spacing: -.035em;
+  text-shadow: 0 1px 1px #ede5c56b;
 }
 .shelf-object[data-spine-design]:focus-visible {
   outline: 2px solid var(--color-tertiary);
@@ -177,10 +105,6 @@
 
 @media (min-width: 761px) {
   .shelf-stage:not(.is-physical) .shelf-object { flex-shrink: 1; min-width: 0; }
-}
-@media (max-width: 767px) {
-  [data-spine-design='cherry'] .book-spine-title { font-size: clamp(12px, 61cqw, 26px); }
-  [data-spine-design='held'] .book-spine-title { font-size: clamp(14px, 48cqw, 30px); }
 }
 @media (max-width: 760px) {
   .shelf-stage:not(.is-physical) .shelf-collection {
