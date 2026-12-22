@@ -517,6 +517,9 @@ if (shelf && books.length) {
       el.addEventListener('pointerup', endDrag);
       el.addEventListener('pointercancel', endDrag);
       el.addEventListener('lostpointercapture', endDrag);
+      el.addEventListener('click', () => {
+        if (reduceMotion.matches) openWorkPreview(el);
+      });
       el.addEventListener('keydown', (event) => handleKey(event, el));
     });
   } else {

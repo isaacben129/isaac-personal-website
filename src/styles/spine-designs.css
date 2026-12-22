@@ -6,6 +6,121 @@
 .shelf-object[data-spine-design] .object-contact { display:none; }
 .shelf-object[data-spine-design] .object-surface { display:block; padding:0; overflow:visible; background:transparent; box-shadow:none; }
 .generated-spine-image { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; filter:drop-shadow(2px 2px 1px #211a1726); }
+
+/* Keep the physics hitbox on the spine and turn the book inside it. */
+.shelf-object[data-spine-design] .object-surface {
+  perspective: 920px;
+  pointer-events: none;
+}
+.book-volume {
+  --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .69);
+  --book-angle: -5deg;
+  --board: #e9d8b8;
+  --cover-ink: #922a2d;
+  --finish: .6;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--book-lift, 0px)) rotateY(var(--book-angle));
+  transition: transform 480ms cubic-bezier(.2, .7, .2, 1);
+}
+.book-spine-face,
+.book-cover-face,
+.book-page-block {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.book-spine-face { inset: 0; }
+.book-spine-face::after,
+.book-cover-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(116deg, transparent 33%, #fff3 46%, #fff8 49%, #fff2 54%, transparent 66%);
+  background-size: 265% 100%;
+  background-position: var(--light-position, 85%) 0;
+  opacity: var(--finish);
+  transition: background-position 480ms ease-out;
+}
+.book-spine-face::after { inset: 2px 8%; border-radius: 3px; }
+.book-cover-face {
+  inset: 0 auto 0 100%;
+  width: var(--cover-width);
+  transform: rotateY(90deg);
+  transform-origin: left;
+  display: grid;
+  align-items: center;
+  padding: 9%;
+  container-type: inline-size;
+  border-radius: 0 2px 2px 0;
+  color: var(--cover-ink);
+  background:
+    linear-gradient(90deg, #0005, #fff5 1.5%, #0002 3%, transparent 6%, #0001 97%, #0003),
+    url('/images/materials/printed-jacket.webp') center / 210px,
+    var(--board);
+  background-blend-mode: normal, multiply;
+  box-shadow: inset 0 1px #fff8, inset 0 -2px #0004;
+}
+.book-cover-face b {
+  font: 700 28cqi/.92 var(--font-display);
+  letter-spacing: -.035em;
+  padding-inline: 10%;
+}
+.book-page-block {
+  inset: 0 3px auto;
+  height: var(--cover-width);
+  border-inline: 2px solid var(--board);
+  background: repeating-linear-gradient(90deg, #d4c6af 0 1px, #eee4d1 1px 2px, #e1d5bd 2px 3px);
+  box-shadow: inset 0 4px 9px #45362429;
+  transform: rotateX(-90deg);
+  transform-origin: top;
+}
+[data-spine-design='held'] .book-volume { --board: #55313e; --cover-ink: #e9c588; --finish: .33; }
+[data-spine-design='held'] .book-cover-face b {
+  margin-inline: 8%;
+  padding: 15% 0;
+  border-block: 1px solid currentColor;
+  font: 600 24cqi/1 var(--font-body);
+  letter-spacing: .03em;
+  text-align: center;
+}
+[data-spine-design='fapcount'] .book-volume { --board: #ce592e; --cover-ink: #fff1ce; --finish: .82; }
+[data-spine-design='fapcount'] .book-cover-face b { font-size: 29cqi; text-transform: uppercase; }
+[data-spine-design='careledger'] .book-volume { --board: #354c37; --cover-ink: #303a29; --finish: .52; --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .79); }
+[data-spine-design='careledger'] .book-cover-face b {
+  margin-inline: 9%;
+  padding: 10% 3%;
+  background: #eee1bb;
+  font: 600 14cqi/1 var(--font-body);
+  text-align: center;
+}
+.shelf-object[data-spine-design]:focus-visible:not(:active) {
+  z-index: 1000 !important;
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 4px;
+  --book-lift: 24px;
+  --light-position: 18%;
+}
+.shelf-object[data-spine-design]:focus-visible:not(:active) .book-volume { --book-angle: -76deg; }
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf-object[data-spine-design]:hover:not(:active) {
+    z-index: 1001 !important;
+    --book-lift: 24px;
+    --light-position: 18%;
+  }
+  .shelf-object[data-spine-design]:hover:not(:active) .book-volume { --book-angle: -76deg; }
+}
+
+@media (max-width: 767px) {
+  .book-volume { --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .43); }
+  [data-spine-design='careledger'] .book-volume { --cover-width: calc(var(--object-height) * var(--shelf-fit, 1) * .49); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-volume, .book-spine-face::after, .book-cover-face::after { transition: none; }
+}
+
 .shelf-object:has(.generated-object-image) { border:0; padding:0; border-radius:0; background:transparent; box-shadow:none; }
 .shelf-object:has(.generated-object-image)::before,.shelf-object:has(.generated-object-image)::after,
 .shelf-object:has(.generated-object-image) .object-surface::before,.shelf-object:has(.generated-object-image) .object-surface::after,
