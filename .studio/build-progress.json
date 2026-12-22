@@ -1,1 +1,50 @@
-{"project":"isaac-personal-website","stage":"design-prototype","implementation_authorized":"design-only prototype; production site not authorized","release_authorized":"Vercel preview for review authorized; production release not authorized","canonical_documents":{"prd":"product/PRD.md","design":"product/DESIGN.md"},"decisions":{"type_direction":"bold condensed/sans display + restrained serif body","type_candidates":["Oswald + Source Serif 4","Barlow Condensed + Source Serif 4"],"palette_direction":"warm paper/ink neutrals; real photos/objects supply most color","placeholder_content":"per-item labels for bookshelf/writing; annotated Currently paragraph; no fake destinations","portrait_contact":"pending; neutral abstract visual or omit portrait; nonfunctional contact action"},"vercel":{"preview_allowed":true,"cli_authenticated":false,"note":"Vercel CLI requires a fresh interactive login before preview deployment."}}
+{
+  "project": "isaac-personal-website",
+  "stage": "visual-corrections-in-progress-not-ready-for-preview",
+  "implementation_authorized": "working implementation authorized; fix visual review findings before handing off",
+  "release_authorized": "review preview previously authorized; production, domain/DNS, public launch not authorized",
+  "canonical_documents": {
+    "prd": "product/PRD.md",
+    "design": "product/DESIGN.md",
+    "build_plan": ".studio/BUILD-PLAN.md"
+  },
+  "decisions": {
+    "stack": "Astro static output; GSAP for authored editorial motion; Matter.js only if shelf interactions need stable physical behavior",
+    "type_direction": "shared sans display titles plus readable serif statement/body",
+    "palette_direction": "provisional warm paper/ink; pending live owner review",
+    "placeholder_content": "label review-only scaffolding; no invented facts, fake destination links, stock/generated personal assets",
+    "authentic_assets": "portrait optional; real fragments, work inventory, writing imagery, copy and contact await owner",
+    "hero": "broad desktop support copy; mobile name large with two vertically stacked support rows",
+    "statement": "only large paragraph; no Currently label or eyebrow; preserve present Source Serif 4/clamp(29px, 5vw, 66px)",
+    "fragments": "meaningful overlap, varied angles; hover/focus plus touch disclosure",
+    "desktop_shelf": "Single supported row, individual collision surfaces; preserve the grounded desktop composition.",
+    "shelf": "direct book interaction only, no shake/reset; two visibly supported mobile tiers"
+  },
+  "preview": {
+    "allowed": true,
+    "project": "isaac-personal-website",
+    "last_verified_url": "https://isaac-personal-website-5mle97cve-isaacs-projects-5e1cb4e6.vercel.app/",
+    "status": "earlier review preview verified HTTP 200/noindex; current visual corrections render in local build screenshots at 390/760/1440 and are not deployed. Current source may be handed to owner for review; live pointer/keyboard/touch/reduced-motion checks remain outstanding.",
+    "production_alias_or_dns_changed": false
+  },
+  "implementation": {
+    "branch": "agent/design-refresh",
+    "base_sha": "663712fdb6abb8528bec331c8a6f30233f4c9f23",
+    "requirements_commit": "3f3d465a6babf42f11b11e9e142576536712e563",
+    "refresh_commit": "bf2094e729aafc88815dd64da9bf7e2b7990482e",
+    "source_changes": ["src/pages/index.astro", "src/styles/global.css", "src/scripts/main.js"]
+  },
+  "parallel_slices": {
+    "bits_and_pieces": "agent/refresh-fragments @ 4ce91fa; standalone prototype returned, not merged because it does not integrate with Astro page",
+    "bookshelf": "agent/refresh-shelf @ b860092; component/tests returned, reviewed and not merged because integrated Matter.js architecture differs",
+    "review": "Screenshot QA completed at 390/760/1440. Fixed visible 760px notes-row clipping and removed repeated ornamental micro-labels while keeping a single preview indicator and explicit per-item placeholder labels. Final screenshots show mobile/tablet books fully on two shelves. Live drag/keyboard/touch/reduced-motion verification remains outstanding before preview. Browser screenshots captured with already-installed Playwright CLI; Playwright added neither to package.json nor lockfile."
+  },
+  "next": "Complete actual browser keyboard/pointer/touch/reduced-motion checks, correct any interaction defects, and finalize real assets/copy before considering the product complete. Current corrected source is not deployed; the existing preview predates these changes. A new review-only deploy still requires explicit user approval. Never promote without explicit production authorization.",
+  "open_inputs": [
+    "Owner-approved statement wording",
+    "Authentic personal artifacts and portrait (portrait optional)",
+    "Actual work/book names and valid destinations",
+    "Writing art/text and contact destination",
+    "Owner approval of provisional palette and display font"
+  ]
+}

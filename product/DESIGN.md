@@ -1,137 +1,139 @@
 ---
 version: alpha
-name: Isaac Ndahura — Personal Website
-description: A warm, editorial personal archive with confident type, generous space, real objects, and an intimate human voice.
-# Visual mood and information architecture are approved direction; detailed tokens remain unresolved.
-# Do not treat the illustrative HTML wireframe or its fonts/colors as token approval.
-colors: {}
-typography: {}
-rounded: {}
-spacing: {}
-components: {}
+name: Isaac Ndahura — Personal Archive
+description: Printed-matter editorial archive with authentic artifacts, a tactile shelf, and warm human presence.
+colors:
+  primary: "#171713"
+  secondary: "#55534B"
+  tertiary: "#8A462F"
+  neutral: "#F4EFE6"
+typography:
+  display:
+    fontFamily: "Oswald, sans-serif"
+    fontSize: "96px"
+    fontWeight: 600
+    lineHeight: "0.92"
+    letterSpacing: "-0.035em"
+  body:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: "1.55"
+  utility:
+    fontFamily: "DM Mono, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 400
+    lineHeight: "1.35"
+rounded:
+  none: "0px"
+  print: "2px"
+spacing:
+  unit: "8px"
+  section: "clamp(5rem, 10vw, 9rem)"
+  page-gutter: "clamp(1.25rem, 5vw, 5rem)"
+components:
+  page-frame:
+    width: "90rem"
+    padding: "{spacing.page-gutter}"
+  section-heading:
+    typography: "{typography.display}"
+    textColor: "{colors.primary}"
+  fragment:
+    backgroundColor: "{colors.neutral}"
+    rounded: "{rounded.none}"
+  shelf-object:
+    rounded: "{rounded.print}"
+  focus-ring:
+    backgroundColor: "{colors.tertiary}"
+    textColor: "{colors.neutral}"
+    size: "2px"
+    padding: "4px"
 ---
 
 ## Overview
 
-### Direction status
+### Approval status
 
-- **Typography status:** approved direction is bold condensed/sans display plus restrained serif body. Candidate comparison only: Oswald + Source Serif 4 versus Barlow Condensed + Source Serif 4. Final faces/weights unresolved.
-- **Palette status:** warm paper/ink neutrals; real imagery/objects supply most color. Exact colors unresolved; present and review rendered swatches, then check contrast before token approval.
-- **Currently:** annotated review placeholder paragraph allowed for mockup; final first-person copy remains pending Isaac.
-- **Portfolio/content:** shelf and writing may use clearly labeled per-item placeholders for visual demonstration. No fake destination links. All placeholders must be replaced before launch.
-- **Portrait/contact:** no approved portrait or contact details yet. Prototype should use a neutral abstract/non-identifying visual or omit portrait; use a nonfunctional contact placeholder without invented address.
-- **Preview:** Vercel is the approved preview platform. Preview deployments for review are allowed; production release, DNS/domain changes and public launch require separate explicit approval.
-- **Workspace:** `/opt/data/workspace/isaac-personal-website` is the canonical site repo. Keep the framework decision open until a small static-first architecture plan is ready; production code is not yet authorized.
-- **Design-only prototype:** allowed in this repo with marked placeholders. It is a prototype, not production implementation.
+The printed-matter editorial direction, section requirements and shared visual roles respond to Isaac's explicit review. The exact type and color values below remain **proposed for review**, not final identity approval. Isaac requires that the current statement paragraph retain its existing family and computed size and the mobile hero name stay large. A live review is still required before treating the design system as complete.
 
-**Confirmed direction:** a personal, curious, thoughtful, warm, occasionally playful corner of the internet. It should feel like an editorial magazine meeting a carefully curated personal archive, with restrained scrapbook touches and real physical-world details. Strong typography, generous whitespace, purposeful composition, and a consistent visual grammar carry personality; novelty never outweighs clarity.
+### Identity and composition
 
-**Not approved:** the exact font faces/weights, color values, spacing, radii, and component tokens. Approved font *direction*: a bold condensed/sans display face paired with a restrained serif for body text. Approved palette *direction*: warm paper/ink neutrals, with real photos and objects supplying most color. The HTML wireframe remains an exploratory layout artifact, not a source of final fonts or palette. Its DM Sans / Playfair Display / DM Mono combination is rejected as final. Candidate type pairings to compare in rendered compositions: Oswald + Source Serif 4; Barlow Condensed + Source Serif 4. These are proposed candidates, not selected fonts. Replace unresolved token values only after rendered review and Isaac's approval. Until then, implementation may use temporary styling for prototypes but must not describe it as approved brand design.
+Use the vocabulary of printed matter: confident typography, negative space, authentic objects, material edges, editorial asymmetry, and an individually composed bookshelf. Avoid generic AI-generated portfolio tropes: repetitive eyebrow/title pattern, equal card grid, dummy objects, meaningless ornament, stock filler and invented biography. Shared roles establish unity without making every section repeat the same layout.
 
-**Avoid:** conventional startup/founder portfolio patterns, SaaS visual language, repetitive oversized section titles aligned to the right, overdecorated scrapbook treatment, gratuitous 3D or animation, disconnected section styles, and illegibility in service of novelty.
-
-The site should leave a visitor thinking, “This person is genuinely interesting.” Taste should emerge from the execution rather than be stated as a selling point.
+User-provided JPEG references at `product/references/` inform composition/material only. Do not copy their exact artwork, text or branding; their colors are not the approved palette. Personal portrait, real artifacts, real work inventory/destinations, writing assets, statement wording and contact are still owner inputs. Leave that space open or use explicit review labels in the page header and on individual placeholders until authentic inputs arrive.
 
 ## Colors
 
-- **Primary:** token is provisional. Intended role is core text and strong typographic elements; final hue/value needs review.
-- **Secondary:** token is provisional. Intended role is metadata and quieter supporting copy; ensure readable contrast in the chosen palette.
-- **Tertiary:** token is provisional. Use restraint. The approved high-level direction is mostly neutral surfaces with meaningful color supplied primarily by actual photography, artifacts, and project objects—not a saturated SaaS accent system.
-- **Neutral:** token is provisional. A warm paper-like foundation is a candidate, not a locked color.
-- Do not derive palette authority from the wireframe. Validate contrast for all final text, links, focus indicators, and controls before implementation approval.
+Proposed warm paper `#F4EFE6`, ink `#171713`, quieter graphite `#55534B`, and restrained burnt rust `#8A462F` for focus/link accent. Real approved artifacts can bring color. These are coherent starting values for review, not brand sign-off. Confirm WCAG AA for actual text/background pairs and all focus/interactive states.
 
 ## Typography
 
-Typography must be expressive, confident, and editorial, but readable and well matched to Isaac’s personality. Final font family, pairings, weights, scale, line lengths, tracking, and responsive sizes remain unresolved.
+Proposed display `Oswald, sans-serif` 600, reading `Source Serif 4, Georgia, serif`, and rarely used functional `DM Mono`. The display family/token is identical for the hero name, all section titles and closing title. Remove redundant competing display-font loads once the chosen type is verified.
 
-- The name “Isaac Ndahura” is the dominant hero element, centered and on one line at desktop widths.
-- The Currently section uses a substantial centered paragraph, approximately heading scale or slightly smaller, with a comfortable measure and intentional wrapping. It must not become small metadata/tags.
-- Supporting prose should be easy to read, not compressed into decorative labels.
-- Do not ship the provisional prototype fonts as if approved. Present font options and a rendered comparison for Isaac before fixing typography tokens.
-- Ensure the final scale adapts to narrow screens without clipping, forced unreadable size reduction, or awkward orphans.
+Statement has no `Currently` title or eyebrow; preserve the existing live paragraph face and size exactly: Source Serif 4, `clamp(29px, 5vw, 66px)`. Hero name remains large on mobile, where deliberate two-line wrapping is acceptable. Final display family remains proposed until reviewed in the live preview.
 
 ## Layout
 
-### Global composition
+### Shared spatial grammar
 
-- A single-page editorial narrative: Hero → Currently → Bits & Pieces → The Bookshelf → From My Head → Leave a Note.
-- Preserve a coherent overall rhythm; sections may vary in composition but should share a visual grammar.
-- Use generous whitespace, strong hierarchy, purposeful asymmetry, and restrained personality details.
-- Avoid repeating large right-aligned section titles. Currently is centered; the closing invitation is centered.
-- Widths, gutters, section spacing, and grid values are provisional; choose after visual system approval.
+Proposed 90rem max frame, responsive page gutters and 8px spacing base. Shared components consume role tokens; content-specific dimensions are declared by artifact/book data, not silently duplicated. Use negative space rather than filling every empty region with metadata.
 
 ### Hero
 
-Center the full name on one line at desktop widths. Keep it dominant with breathing room. Place a cutout portrait low in a corner rather than across the hero; a small arrow and handwritten annotation may point toward it. Do not shift the name left to accommodate the portrait. Define a mobile composition deliberately; preserve legibility and intentional portrait/name relationships.
+Desktop: centered, dominant one-line name with support copy in a broad measure (proposal `min(72vw, 64rem)`), not a narrow side column. Portrait is optional, only authentic owner-supplied material.
 
-### Currently
+Mobile: keep name unmistakably large; support prose and optional portrait/artifact appear as two stacked rows. No two-column layout or clipped content. Review at phone/tablet/desktop widths.
 
-Center one substantial paragraph, inspired by the scale and placement of the supplied Robin reference but not copied. Use a readable line measure and a restrained treatment; the paragraph is the section's primary visual statement.
+### Statement
+
+Only the large statement paragraph. No visible “Currently”, section heading, eyebrow, review note, metadata or ornament. Preserve current family and computed size with readable line measure.
 
 ### Bits & Pieces
 
-Curate small personal fragments using a considered composition that feels like part of the same archive. Exact layout and content remain open; do not assume a masonry/card grid by default.
+Compose real image/artifact pieces as an intentionally layered arrangement with varied but restrained angles and useful z-order. Hover/focus detail and a keyboard/touch-equivalent disclosure are required. Never hide essential meaning behind hover; reduced-motion rendering remains complete and stable. Do not invent personal details for empty placeholders.
 
 ### The Bookshelf
 
-The objects represent things Isaac made/contributed to, not a reading list. On desktop, render one continuous, coherent shelf row with believable spine variation, close grouping, subtle dimensionality, and objects leaning against/supporting neighbors. Avoid isolated upright bars or a row of unrelated cover cards. On mobile only, rearrange into two structured visual rows with convincing shelf support; this must not be an accidental wrap. The seven objects in the rough prototype are illustrative only; use actual approved work inventory and do not pad the collection.
-
-Use CSS depth, perspective, shadows, and object relationships first. Three-dimensional rendering is not selected and requires a concrete approved interaction to justify it.
+A tightly gathered set of distinct individual volumes resting on visible continuous shelf support(s). Vary width, height, silhouette and spine composition; let selected books lean on adjacent volumes/supports in plausible stable poses. Create convincing resting composition before motion. Individual pointer/touch/keyboard interaction may move a book modestly; no shelf-wide shake/reset control. Direct manipulation should not steal ordinary mobile page scroll. Keep two actual supported tiers on mobile; no accidental wrap. If Matter cannot preserve stable plausible lean/contact, prefer deterministic interaction. Placeholder labels must not imply real works.
 
 ### From My Head
 
-Show one horizontal row of tall, narrow image cards, each with its title/description beneath the image. On mobile, keep a single horizontally browsable row instead of converting it into a conventional grid. The writing-card row is an intentional local overflow pattern; the page itself must not acquire unintended horizontal overflow.
+Keep a single horizontal series of tall narrow writing pieces with text below. Mobile may browse horizontally. This refresh should harmonize existing treatment, not broaden into an unrelated redesign.
 
 ### Leave a Note
 
-Finish with a centered, personal invitation. Copy and contact destination require approval. Do not style it as a generic conversion CTA.
+Centered personal invitation. Closing title consumes the same display family and role as other headings. Do not use funnel/CTA styling. Approved copy and destination remain owner-provided.
 
 ## Elevation & Depth
 
-Use depth only where it supports material meaning. The bookshelf is the clearest opportunity: shelf planes, subtle shadow, differentiated spine thickness/heights, and contact/leaning relationships should make it read as one supported physical arrangement. Keep other surfaces calm. Exact shadow, perspective, blur, and elevation tokens are unresolved. Avoid floating cards, excessive drop shadows, heavy faux-3D, or WebGL without a user-approved need.
+Depth comes from physical evidence only: paper/object edges, restrained overlap shadows, book casing/page block and direct shelf contact. Avoid generic card shadows, glass effects, gradients as ornament or excessive 3D.
 
 ## Shapes
 
-No global corner-radius language is approved. Avoid defaulting every element to a rounded card/pill. Let real objects, editorial text, and image crops determine appropriate silhouettes. Shape tokens remain unresolved until visual exploration.
+Prefer print-like square corners; use subtle 2px book casing edges at most. Book silhouette is defined by varying data dimensions, not a global rounded app-card system.
 
 ## Components
 
-The component names below describe roles, not approved styling tokens.
-
-- **Navigation/link:** semantic anchor, descriptive name, visible focus. A compact section nav is optional and unresolved; it must not overpower the hero.
-- **Writing card:** tall/narrow image area, title/description below, real destination when available; horizontally browsable on mobile.
-- **Bookshelf object:** meaningful project/work represented as a spine or compatible physical object, connected to the shared shelf plane and neighboring objects; real title and destination.
-- **Portrait annotation:** optional small annotation and arrow; decorative elements must not reduce accessible clarity.
-- **Contact invitation:** centered, warm, accurate approved destination.
-
-Detailed styles, hover behavior, active/visited states, focus appearance, and transitions are unresolved. Every interactive state must remain legible and accessible. Non-interactive artifacts must not masquerade as controls.
+Shared role names are `page-frame`, `section-heading`, `fragment`, `shelf-object`, and `focus-ring`. CSS must map to this canonical token source. Books have item-level sizes and angles; fragment compositions can vary by content. All interactive items retain legible accessible names/state and a static no-JS fallback.
 
 ## Do's and Don'ts
 
-- **Do** keep the centered, one-line desktop name and corner portrait relationship intact.
-- **Do** make Currently a prominent centered paragraph rather than small labels.
-- **Do** arrange the desktop bookshelf as one supported physical row, and make two shelf rows a mobile-only treatment.
-- **Do** keep From My Head as one horizontal row of tall image cards with text below.
-- **Do** use real, approved personal content, work, images, and links.
-- **Do** mark fonts, palette, copy, and art direction details as unresolved until approved.
-- **Do** use semantic structure, readable contrast, keyboard-accessible controls, visible focus, useful alt text, and reduced-motion support.
-- **Don't** treat the current wireframe as final UI or inherit its font choices.
-- **Don't** invent biography, currently activity, work, reading, or article links.
-- **Don't** turn the Bookshelf into books read or isolated flat icons.
-- **Don't** use a standard multi-column writing grid on mobile.
-- **Don't** introduce generic startup/SaaS styling, gratuitous motion, or 3D libraries by default.
-- **Don't** publish the site, contact channel, or personal content without Isaac's explicit approval.
+- **Do** map shared visual roles to these tokens and keep provisional values traceable.
+- **Do** visually compare the live font/palette/layout against genuine print references.
+- **Do** request the actual portrait, meaningful artifacts/work inventory and writing/media, stating exactly where each will go.
+- **Do** check contrast, 200% zoom, reduced motion, keyboard, touch, and 390/760/1440 widths.
+- **Don't** repeat tiny all-caps eyebrows as decoration or create generic equal cards.
+- **Don't** invent personal facts, fake project names, false destinations, or generated/stock artifacts represented as Isaac's.
+- **Don't** copy the reference images or introduce shelf-level shake/reset controls.
 
 ## Accessibility and responsive behavior
 
-- Follow semantic heading order, landmarks, descriptive link labels, visible keyboard focus, and sufficient contrast after final tokens are chosen.
-- Support keyboard and touch; interactive targets should be comfortably usable (aim for at least 44 CSS px).
-- Respect browser zoom and text resizing; content should expand without clipping.
-- Provide meaningful alt text for informative imagery; use empty alt for purely decorative portrait/ornament.
-- Honor `prefers-reduced-motion`; core navigation and content must not rely on motion.
-- Verify hero, Currently, shelf, card row, and closing at mobile, tablet, and desktop widths. Shelf behavior must be checked on either side of the mobile breakpoint, not assumed from CSS source alone.
-- Avoid unintended horizontal page overflow; the From My Head row may scroll horizontally by design and must remain keyboard-operable.
+Semantic landmarks; one h1 and ordered section titles. Fragment details have visible focus and accurate expanded state, operable by keyboard and touch. Book interaction works individually and preserves ordinary scroll. Focus treatment uses a visibly discernible 2px rust ring/4px offset; verify actual contrast. Reduced motion removes movement, not content. At 200% text zoom no clipping. Verify 390/760/1440, no page-level horizontal overflow, with the writing row as the intentional horizontal scroller.
 
-## Motion
+## Motion and interaction
 
-No animation stack is selected. Prefer static clarity and subtle CSS transitions if they improve feedback. Motion must not delay access to content, hijack scroll, or be necessary to understand an object. Respect reduced-motion settings. GSAP is only a candidate if a concrete approved interaction needs coordinated animation. Three.js is not selected; require a demonstrated interaction need and explicit approval before introducing it.
+GSAP is reserved for brief meaningful editorial transitions; no content waits hidden for scroll. Fragment disclosure is complete without motion. Matter.js is shelf-only and optional: retain only if stable resting objects, support contact and natural leaning are demonstrably better than CSS/direct manipulation. No global shake/reset actions.
+
+## Implementation mapping
+
+Behavior requirements: `product/PRD.md` and `product/updates/editorial-visual-refresh/UPDATE-BRIEF.md`. This file is the sole visual-system authority. `src/styles/global.css` consumes the role/token map. Page markup uses `.fragment` as the interactive item and `.book-body` for volumes; books keep their authored geometry and stable resting fallback. Reference JPEGs remain documentation, not runtime site assets.

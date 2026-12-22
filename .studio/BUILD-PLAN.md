@@ -1,37 +1,55 @@
-# Forge Planning Queue — Isaac Ndahura Personal Website
+# Forge Build Plan — Isaac Ndahura Personal Website
 
-**Planning status:** active; implementation not yet authorized.
+**Status:** User-directed visual refresh approved; implementation is in isolated `agent/design-refresh`. The earlier working build was visually rejected, so its styles are superseded. This remains a review deployment; production release is not authorized.
 **Normative inputs:** `product/PRD.md`, `product/DESIGN.md`.
+**Canonical repo:** `/opt/data/workspace/isaac-personal-website`.
 
-## Phase 0 — Inspect and accept the product package
+## Decisions already made
 
-- [x] Create an isolated product workspace.
-- [x] Add PRD with scope, functional requirements, open decisions, and acceptance criteria.
-- [x] Add canonical DESIGN.md with the accepted direction and explicitly unresolved tokens.
-- [x] Preserve the exploratory HTML wireframe as supporting reference only.
-- [ ] User reviews the package and authorizes the build-planning/design-resolution phase.
+- Preserve the six-section narrative, with the statement section containing only its large statement.
+- User specifically rejected the first implementation as generic/AI-looking. Build the refresh from `product/DESIGN.md`, `product/PRD.md`, and `product/updates/editorial-visual-refresh/UPDATE-BRIEF.md`—do not keep old section styling as authority.
+- Follow the user-supplied collage and Colophon bookshelf references for composition/material, not as exact art or colors. Preserved copies are in `product/references/`.
+- Hero mobile: retain large name; support/portrait in two stacked rows. Desktop support text much broader.
+- Remove “Currently” heading and eyebrow; statement keeps its present face and rendered size.
+- Bits: overlapping varied angles and legible hover/focus/touch reveal; avoid generic card grid and fabricated personal details.
+- Bookshelf: no shake/reset controls; direct interaction with varied shapes/heights/widths; objects rest on shelf and lean naturally. Keep accessible static/reduced-motion path.
+- All section headings including closing share one display family. Use canonical system tokens everywhere, no repeated decorative eyebrow treatment.
+- Real assets are urgent; request and add only authentic owner-supplied assets. No invented content or fake images.
+- Keep Astro static, GSAP for authored motion; challenge Matter.js if it prevents plausible physical behavior. No Three.js/WebGL, CMS, DB.
+- Isolated `agent/design-refresh`, base `663712fdb6abb8528bec331c8a6f30233f4c9f23`. Keep canonical `main` read-only.
+- Review previews allowed on Vercel `isaac-personal-website`; production alias/domain/DNS/public launch gated.
 
-## Phase 1 — Resolve visual and content gates
+## Phase 1 — Product baseline
 
-- [ ] Create a rendered comparison of two condensed display + restrained serif body pairings: Oswald + Source Serif 4, and Barlow Condensed + Source Serif 4. Candidates only, not selected fonts.
-- [x] Palette direction: warm paper/ink neutrals; real photos and objects provide most color. Exact values remain unresolved until rendered, contrast-checked, and approved.
-- [x] Demo placeholders: bookshelf/writing items may be used, clearly marked individually; no fake destination links; replace before launch.
-- [x] Currently may use a visibly annotated, review-only paragraph placeholder; Isaac-approved copy is still required before launch.
-- [x] Portrait/contact specifics are pending. Use an abstract/neutral non-identifying visual or omit the portrait; contact action is a nonfunctional placeholder with no fabricated URL.
-- [x] Vercel approved for preview deployments for review. Production deployment, domain/DNS and publication remain separately gated.
-- [x] Canonical workspace is this specs repo; implementation architecture must be planned before framework selection. Prefer a minimal static approach unless evidence requires more.
-- [x] Design-only rendered prototype is authorized in the canonical workspace. Production code is not authorized until design resolution and approval.
-- [ ] Confirm whether compact section navigation is wanted.
-- [ ] Render/inspect desktop supported one-row shelf and mobile two-row shelf; revise to convincingly physical support.
-- [ ] Update `product/DESIGN.md` with approved decisions and re-run its linter/contrast review.
+- [x] User visual feedback and reference images preserved.
+- [x] Current Vercel preview captured at 390/760/1440 as comparable baseline.
+- [x] Update brief, canonical requirements, and design direction added.
+- [x] Create and review a cohesive shared token system from the references and explicit user requirements (provisional values, see `product/DESIGN.md`).
 
-## Phase 2 — Build plan (requires separate approval)
+## Phase 2 — Section-by-section implementation
 
-- Inspect available framework/deployment context and create an implementation architecture appropriate to the site; do not assume a stack or deployment target from the prototype.
-- Convert PRD acceptance criteria into ordered, independently testable implementation slices.
-- Define test commands, accessible interaction checks, responsive screenshot checks, content/link validation, and preview evidence requirements.
-- Present the plan, remaining risks, and preview strategy to Isaac before production implementation.
+- [x] Hero desktop broad measure; mobile oversized name plus stacked support.
+- [x] Statement-only section with requested typography preserved.
+- [x] Layered overlapping Bits collage and accessible reveal (review placeholders remain until authentic assets are supplied).
+- [x] Directly interactive shelf; eliminate shake/reset buttons.
+- [x] Closing headline typography unified with section display.
+- [ ] Ensure no generic repeated eyebrows/metadata and no fabricated assets/content; preserve explicit review-state/placeholder labels until authentic approved assets and copy arrive.
+- [x] Run acceptance tests, responsive screenshot review at 390/760/1440, design lint and build; 22 tests, Astro check, build and design lint pass. After fixing the mobile physics floor offset, rebuilt and inspected 390px and 760px screenshots: both show four upper and three lower books fully, with two boards and unobstructed instructions. Desktop full-page screenshot also shows an opaque cluster on the continuous shelf. Live pointer/keyboard/touch/reduced-motion verification remains outstanding. Do not deploy this correction until those interactions are exercised.
+- [x] Deploy earlier review-only Vercel revision and verify HTTP/styles/fonts/render. **Previously verified preview (not current corrective source):** `https://isaac-personal-website-5mle97cve-isaacs-projects-5e1cb4e6.vercel.app/` (HTTP 200, `noindex`; production untouched).
 
-## Phase 3 — Implementation (not authorized yet)
+## Phase 3 — Authentic content/assets (owner input required)
 
-Begin only after the user approves the plan and required design/content gates. Use isolated worktrees, TDD, real browser/runtime verification, mobile/desktop visual QA, and accessibility/reduced-motion checks. Publishing or deployment remains a separate explicit approval gate.
+- [ ] Isaac portrait (optional); actual personal artifacts/photos; real project/spine inventory; writing cover art/items; currently statement; approved closing/contact.
+- [ ] Present provisional font/palette options for visual owner review; no unapproved copy/art/content in public release. Preview remains noindex and review-only.
+
+## Phase 4 — Release (separate explicit approval)
+
+- [ ] Remove/rewrite review placeholders, audit content and destinations, re-run quality/accessibility.
+- [ ] Obtain explicit production authorization before alias, domain, DNS, or public launch.
+
+## Current baseline evidence
+
+- Existing visual baseline rejected; screenshots are in `.artifacts/evidence/editorial-visual-refresh/before/` (390,760,1440), with the defect ledger in `assertions.md`.
+- Vercel baseline URL: `https://isaac-personal-website-jhflnge5v-isaacs-projects-5e1cb4e6.vercel.app/` (old visual build, superseded).
+- Isolated branch `agent/design-refresh`, initial base `663712fdb6abb8528bec331c8a6f30233f4c9f23`.
+- Initial implementation-only red acceptance suite added in `tests/design-refresh.test.mjs`; expected failures recorded before changing production code.

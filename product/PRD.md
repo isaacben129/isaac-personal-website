@@ -1,7 +1,7 @@
 # Isaac Ndahura — Personal Website Product Specification
 
-**Version:** 0.1.0 — Design-approved direction; visual tokens provisional
-**Status:** Specification for Forge planning; design decisions are being resolved; production implementation and release are separately gated
+**Version:** 0.2.0 — Iterative build baseline; content and final visual tokens remain review items
+**Status:** iterative working build is authorized and active; implementation is in isolated branch `agent/production-build`. The user explicitly asked for the real build and live corrections, not disposable prototypes. Preview-only deployment remains authorized; production is gated.
 **Owner:** Isaac Ndahura
 **Normative companion:** [`DESIGN.md`](./DESIGN.md)
 **Supporting reference:** `/opt/data/cache/scratch/isaac-personal-site-wireframe-v3.html` (exploratory wireframe, not design authority)
@@ -23,6 +23,34 @@ This is a passion project, not a résumé, agency/founder portfolio, product lan
 **Visitor job:** “Give me an honest, enjoyable glimpse of this person, let me explore a few things that matter to him, and make it easy to respond.”
 
 **Owner job:** maintain a small, personal, coherent public home that can grow without becoming a sprawling portfolio or requiring complex administration.
+
+### Direction, constraints, and design acceptance
+
+The approved section order remains Hero → statement → Bits & Pieces → The Bookshelf → From My Head → Leave a Note. Isaac rejected the existing implementation as generic/AI-looking. The complete approved section-level requirements and evidence are in [`updates/editorial-visual-refresh/UPDATE-BRIEF.md`](./updates/editorial-visual-refresh/UPDATE-BRIEF.md); user reference images are in `references/`. `DESIGN.md` is the sole visual-system authority. Previous styling is superseded wherever it conflicts with that brief.
+
+- Hero: desktop supporting copy spans a substantially broad measure. Keep the name very large on mobile. Place supporting copy/portrait as two vertical rows on mobile (no side-by-side columns).
+- Statement: remove the “Currently” label and eyebrow; preserve the current statement typeface and rendered font size. Actual statement copy remains pending owner approval.
+- Bits & Pieces: replace flat grid with a tasteful, overlapping and variably angled composition. Hover and keyboard focus reveal more; touch gets an equivalent explicit interaction. Reveal must not invent personal facts.
+- Shelf: remove SHAKE/RESET buttons. Directly interact with the individual book objects. Books are different widths, heights and shapes, rest on visible real shelf surfaces and lean against neighbors. Interaction should not prevent scrolling on touch; reduced-motion and non-simulated fallback still work.
+- Closing: its headline shares the exact display family and size role used by section headings.
+- Art direction: preserve layout/material logic from supplied guides, not their exact color, text or branding. Repeated tiny all-caps eyebrows, mock-geometric cards, false object imagery, excessive decoration and fabricated biography are rejected.
+- Assets are urgent. Prioritize authentic Isaac-supplied photos/artifacts/project work. Until provided, leave intentional whitespace or visibly marked generic layout placeholders that are clearly not personal content.
+- CSS component values must derive from a single canonical token source, not redefined per section. All exact unapproved values stay proposed and visibly marked as such in DESIGN.md until a rendered system is reviewed.
+
+## Acceptance ledger — visual refresh
+
+| ID | Acceptance criterion | Verification |
+|---|---|---|
+| VR-01 | Canonical shared tokens cover type, color, measure, spacing, motion, shapes and components; addressed CSS uses them | DESIGN.md lint, source test, CSS search, rendered comparison |
+| VR-02 | Wide desktop supporting text and large, deliberately stacked mobile hero support beneath an oversized readable name | paired screenshots at 390/760/1440; bounding-box/layout test |
+| VR-03 | Statement only; no redundant Currently/eyebrow heading; same family/size as current live statement | DOM assertion + computed rendered CSS |
+| VR-04 | Angled, overlapping fragment layout with concise reveal under hover/focus and equivalent touch behavior | browser pointer/keyboard/touch trace + screenshots |
+| VR-05 | No shelf shake/reset controls; direct object interaction, varied physical book sizes, real support plane and believable neighbor leaning/contact | DOM/control assertion + live drag/settle/release interaction at desktop/mobile + screenshots |
+| VR-06 | Closing and section headings use one display typography token | CSS token assertion + computed style comparison |
+| VR-07 | User-supplied references preserved as documentation provenance and not displayed as fabricated content | file audit and content audit |
+| VR-08 | Six-section structure/content integrity, reduced motion, keyboard, touch-scroll, page overflow, test/check/build/design contrast all pass | end-to-end browser and quality run |
+
+---
 
 ## 3. Success criteria
 
@@ -71,42 +99,42 @@ One page, in this exact order:
 
 A compact top-level anchor navigation may be used if it improves orientation, but it must not compete with the hero or become a conventional corporate navbar. Its exact presence and behavior remain an implementation/design decision.
 
+## 7. Implementation baseline
+
+- **Rendering:** Astro `7.4.0`, static output. The published site is a static directory; no server runtime or CMS is required.
+- **Motion:** GSAP `3.15.0` for authored editorial entrances and restrained on-scroll reveals. Respect `prefers-reduced-motion`; semantic content remains visible if scripts fail.
+- **Shelf physics:** Matter.js `0.20.0`, confined to the bookshelf section. The shelf must also remain usable as a stable, labelled non-simulated composition, with pointer, keyboard, and touch-accessible affordances; the simulation is progressive enhancement, never the only way to understand or access content.
+- **Preview target:** Vercel review project `isaac-personal-website`. Preview-only deployment is allowed; production alias, domains, DNS, and public release require separate authorization.
+- **Dependencies:** pin versions; no Three.js, WebGL, CMS, database, or server-side application in this scope.
+
+## 8. Content approval and release gates
+
+Review placeholders may appear in private/review builds only and must be visibly marked. Before public release, replace or remove unapproved bio copy, portrait, fragments, shelf items, writing items, and contact destination; verify every remaining factual claim and destination with Isaac. A review deployment is not production approval.
+
+## 9. Success criteria
+
+The first release is successful when:
+
+1. A first-time visitor can identify Isaac and the character of the site from the hero without mistaking it for a corporate profile.
+2. The six sections tell one coherent story from introduction through interests and ideas to a human closing invitation.
+3. Visitors can discover and open the things displayed on the bookshelf and writing cards; each link has a clear, truthful destination.
+4. The page works at desktop and mobile sizes, with intentional responsive compositions and no horizontal overflow except the deliberate writing-card scroller.
+5. Text remains readable, interaction works with keyboard and assistive technology, and reduced-motion preferences are respected.
+6. Isaac can update text, links, and media without rewriting layout code or inventing a new content model for each section.
+7. No unapproved font, fabricated personal claim, inactive link, or unfinished placeholder is presented as final content.
+
+No analytics/KPI framework is required for this personal site. If measurement is added later, privacy and purpose must be reviewed explicitly.
+
 Content is authored as structured data or well-separated page content, not scattered through repeated presentation logic. Each repeatable item should carry only fields needed by its section (for example, title, short description, image/cover, destination URL, alt text, and optional date/category). Empty values should omit the item or use a considered empty state; never display dummy links or placeholder copy in production.
 
 ## 6. Functional requirements
 
-### FR-01 — Hero
-
-- Display the full name **“Isaac Ndahura”** as the dominant element, centered and on one line at desktop widths.
-- Preserve a legible, intentional responsive treatment on narrow viewports; desktop’s one-line requirement does not justify clipping or tiny type on mobile.
-- Include minimal approved supporting copy, generous whitespace, and a cutout portrait tucked into a corner rather than stretched across the composition.
-- A small arrow and playful handwritten annotation (example: “this is me”) may point to the portrait if the final visual treatment remains clear and accessible. The annotation is not finalized copy.
-- Portrait is decorative unless it conveys unique information; use appropriate alt text (empty alt for purely decorative cutout).
-- Do not let portrait placement displace the centered name or turn it into a left-aligned headline.
-
-### FR-02 — Currently
-
-- Present a concise but substantial first-person paragraph about what is currently occupying Isaac’s attention.
-- Center the paragraph as a primary editorial moment. Typography should be at roughly section-heading scale or slightly smaller, with a readable measure and deliberate line breaks at responsive widths.
-- The composition is inspired by the supplied Robin reference’s centered, confident text scale, not copied verbatim.
-- Do not reduce this section to a cluster of small tags, labels, or a tiny “currently/lately” metadata panel.
-- The paragraph content remains pending Isaac. A clearly annotated, review-only placeholder paragraph is permitted to evaluate scale and wrapping; it is not approved public copy.
-
-### FR-03 — Bits & Pieces
-
-- Provide a curated, lightweight collection of personal fragments (for example: objects, observations, small interests, places, sounds, or images) that adds character without becoming a generic card grid.
-- Each item must have a deliberate relationship between its visual, optional caption, and destination if interactive.
-- Exact item count, content, and whether the treatment is collage, list, or another restrained composition remain open. Do not invent biographical specifics.
-
-### FR-04 — The Bookshelf
-
-- Treat the shelf as a collection of things Isaac has made or contributed to—not a list of books read.
-- Each object represents a real, approved work/project and links to a meaningful destination where one exists. The item name and link target must be accurate.
-- On desktop, arrange all visible objects as one coherent supported shelf: a continuous shelf plane/base with close grouping, believable varied spine widths/heights, subtle depth, and some objects leaning against or supporting neighboring objects. Avoid isolated upright icons, equal gaps, or floating covers.
-- On mobile only, reflow the collection into exactly two visual rows; desktop remains a single shelf row. The two-row mode must read as objects supported by coherent shelf surfaces/structure, not accidental CSS wrapping.
-- The desktop/mobile transition must be selected and tested at actual viewport sizes. The present HTML wireframe does not conclusively validate this behavior.
-- More than the original five objects is desired; the current prototype contains seven. Final count depends on real approved work inventory and should not be padded with invented projects.
-- A physical/3D impression should be achieved first with restrained CSS depth, perspective, shadows, and arrangement. Do not introduce a 3D rendering library absent an approved interaction that needs it.
+| FR-01 — Hero | Desktop title stays dominant and one line; support copy has a broad measure. Mobile name stays large and support content stacks into two rows. Portrait optional and owner-supplied. | Visual review + bounding boxes at 390, 760 and 1440 |
+| FR-02 — Statement | Render only the large statement, without “Currently” title/eyebrow; preserve current face and computed size. Wording remains unapproved. | DOM assertion + computed type + visual review |
+| FR-03 — Bits & Pieces | Curated overlapping, variably angled artefacts. Reveal real content on hover/focus plus equivalent touch action; don't invent facts. | Pointer, keyboard, touch and reduced-motion browser paths |
+| FR-04 — Bookshelf | Direct book interaction only, no shake/reset buttons. Distinct volumes rest on real supported shelves and lean on neighbors; keep two supported mobile rows. No fake works. | Desktop/mobile screenshots and direct manipulation/settle/scroll traces |
+| FR-06 — Leave a Note | Closing headline uses the exact shared display title face/role. Contact remains owner-provided. | DOM and computed CSS equality check |
+| FR-11 — Design system | Coherent shared role tokens precede section redesign; addressed CSS derives from single canonical `product/DESIGN.md`, and exact unapproved choices remain provisional. | DESIGN lint/contrast, CSS token search, rendered inspection |
 
 ### FR-05 — From My Head
 
@@ -189,7 +217,7 @@ Forge must demonstrate each criterion in browser/runtime evidence before calling
 
 These are intentionally not settled by the wireframe or this document:
 
-- Final typeface(s), weights, and type scale. Current prototype typography is explicitly provisional and has been criticized; do not carry it forward as approval.
+- Final typeface(s), weights, and type scale. The active review build currently uses Barlow Condensed + Source Serif 4 and loads the Oswald candidate for comparison. Compare both in rendered composition; neither is approved until Isaac selects.
 - Final color palette and exact token values. Direction: mostly neutral, with color chiefly from real images/objects; no specific swatches approved.
 - Exact hero supporting copy, portrait asset/crop, handwritten annotation, and final small metadata.
 - Exact Currently paragraph.
@@ -198,8 +226,17 @@ These are intentionally not settled by the wireframe or this document:
 - From My Head item inventory, cover/image assets, card dimensions, and article destinations.
 - Final contact invitation wording/channel.
 - Whether a small section navigation exists and how it behaves.
-- Whether any motion is useful. GSAP is only a candidate; Three.js is not selected. Prefer no library until interaction proves a need.
-- Framework, hosting/deployment target, domain, repository remote, and actual launch scope; none are authorized by this specification.
+- **Motion direction:** GSAP authored entrances and section reveals are implemented; their pacing and visibility are review items. Matter.js powers the shelf only, with no decorative animation when reduced motion is preferred.
+- **Implementation stack:** Astro 7.4.0 (static output), GSAP 3.15.0 (editorial motion), Matter.js 0.20.0 (bookshelf-only physics). See Section 7.
+- **Desktop/mobile shelf note:** the earlier two-row-on-mobile direction is superseded for this iterative interaction build: the Matter.js shelf uses one supported surface across viewport widths so all objects participate in one coherent physics simulation. If exact two-row shelving remains preferred, we can alter the physics/world composition live.
+
+### 10.1 Implementation architecture decision
+
+- **Stack:** Astro static output with semantic HTML/CSS, GSAP for authored editorial motion, and Matter.js for interactive bookshelf physics. Review deployments use Vercel project `isaac-personal-website` and repository `https://github.com/isaacben129/isaac-personal-website`.
+- **Rationale:** retain the low-operations static publishing model while enabling purposeful motion and constrained 2D rigid-body bookshelf interaction. No server-side runtime, CMS, database, or site-wide simulation is required.
+- **Library interaction constraints:** physics is an optional enhancement; the bookshelf remains legible and browseable without physics, supports a static/reduced-motion mode, keyboard activation, and touch-safe behavior, and does not trap scroll. Restrict body count and simulation scope to the visible shelf.
+- **Dependency gate:** pin current compatible versions and verify licenses, Astro/Node requirements, bundle cost, browser support, and accessibility/performance fallbacks before installation. If Matter.js cannot meet the interaction within those constraints, return alternatives rather than changing engines silently.
+- **Authorization:** Isaac authorized proceeding with the working implementation on this stack and correcting issues through live review. Production release, domain/DNS changes, and public launch remain separately gated.
 
 **Decision rule:** Forge may propose options for unresolved visual choices but must not silently promote wireframe styling, placeholder copy, or invented facts to final. User-approved prototype placeholders are review-only and must be removed/replaced before public launch. Ask Isaac before any material change to section architecture, personal content, publishing/contact destinations, public release, or external services.
 
